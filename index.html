@@ -15,12 +15,12 @@
     * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
     html { height: 100%; }
     body { height: 100%; overflow: hidden; font-family: 'PingFang TC', 'Noto Sans TC', 'Hiragino Sans GB', sans-serif; background: #F5EDE3; color: #3E2723; }
-    #app { display: flex; flex-direction: column; height: 100dvh; min-height: -webkit-fill-available; overflow: hidden; }
+    #app { display: flex; flex-direction: column; height: 100%; height: -webkit-fill-available; overflow: hidden; }
 
     /* ── Header ── */
     #header {
       flex-shrink: 0;
-      padding: max(env(safe-area-inset-top, 0px) + 8px, 36px) 16px 16px;
+      padding: max(env(safe-area-inset-top, 0px) + 4px, 16px) 16px 12px;
       background: #F5EDE3;
       position: relative;
       overflow: hidden;
@@ -64,7 +64,7 @@
     .sub-tab-btn.active { color:#6D4C41; border-bottom-color:#8D6E63; }
 
     /* ── Content ── */
-    #content { flex:1; overflow-y:auto; background:#F5EDE3; -webkit-overflow-scrolling:touch; }
+    #content { flex:1; overflow-y:auto; background:#F5EDE3; -webkit-overflow-scrolling:touch; min-height:0; }
     .tab-content { padding:14px 16px 24px; }
 
     /* 敬請期待 */
@@ -125,6 +125,24 @@
     .ddp.selected .ddp-sub { color:rgba(255,245,235,0.75); }
     .ddp-dot { position:absolute; top:4px; right:5px; width:6px; height:6px; border-radius:50%; background:#8D6E63; }
     .ddp.selected .ddp-dot { background:rgba(255,245,235,0.8); }
+    .daily-summary-card { display:none !important; }
+    /* 每月行事曆 */
+    .mcal { background:#fff; border-radius:16px; padding:12px 10px 10px; margin-bottom:14px; box-shadow:0 2px 12px rgba(109,76,65,0.08); }
+    .mcal-head { display:flex; align-items:center; justify-content:space-between; padding:0 4px 8px; }
+    .mcal-title { font-size:16px; font-weight:800; color:#6D4C41; }
+    .mcal-nav { width:32px; height:32px; border-radius:50%; border:none; background:#F5EDE3; color:#6D4C41; font-size:18px; cursor:pointer; font-family:inherit; }
+    .mcal-grid { display:grid; grid-template-columns:repeat(7,1fr); gap:3px; }
+    .mcal-wd { text-align:center; font-size:11px; font-weight:700; color:#A1887F; padding:4px 0; }
+    .mcal-cell { min-height:58px; border-radius:10px; background:#FAF6F0; border:2px solid transparent; padding:3px 2px; display:flex; flex-direction:column; align-items:center; gap:2px; cursor:pointer; overflow:hidden; }
+    .mcal-cell.empty { background:transparent; cursor:default; }
+    .mcal-cell.today { border-color:#A1887F; }
+    .mcal-cell.selected { background:#6D4C41; }
+    .mcal-num { font-size:12px; font-weight:800; color:#8D6E63; }
+    .mcal-cell.selected .mcal-num { color:#fff; }
+    .mcal-tag { font-size:8.5px; font-weight:700; line-height:1.3; border-radius:5px; padding:0 3px; white-space:nowrap; }
+    .mcal-tag.s { background:#EADBC8; color:#6D4C41; }
+    .mcal-tag.v { background:#D7B98E; color:#4E342E; }
+    .mcal-cell.selected .mcal-tag { background:rgba(255,245,235,0.9); }
     .viewing-day-banner {
       background:#EDE0D4; border-radius:10px; padding:8px 14px; margin-bottom:12px;
       display:flex; justify-content:space-between; align-items:center;
@@ -143,7 +161,7 @@
     .quota-item { display:flex; justify-content:space-between; align-items:center; padding:11px 0; border-top:1px solid #F5EDE7; }
     .quota-item:first-child { border-top:none; }
     .quota-item-left { display:flex; align-items:center; gap:10px; }
-    .quota-icon { font-size:20px; }
+    .quota-icon { display:flex; width:30px; height:30px; }
     .quota-item-label { font-size:13.5px; font-weight:700; color:#3E2723; }
     .quota-item-target { font-size:11px; color:#A1887F; margin-top:1px; }
     .quota-counter { display:flex; align-items:center; gap:10px; }
@@ -185,8 +203,10 @@
     .me-stat-value { font-size:15px; color:#3E2723; font-weight:800; }
 
     /* Tab Bar */
-    #tabbar { display:flex; background:#fff; border-top:1px solid #D7C4A8; padding-top:8px; padding-bottom:env(safe-area-inset-bottom, 0px); flex-shrink:0; }
-    .tab-btn { flex:1; background:none; border:none; display:flex; flex-direction:column; align-items:center; cursor:pointer; padding:4px 0; }
+    #tabbar { order:2; display:flex; background:#fff; margin:6px 14px calc(env(safe-area-inset-bottom, 0px) + 10px); padding:8px 6px; flex-shrink:0; border-radius:24px; box-shadow:0 6px 22px rgba(109,76,65,0.18), 0 1px 4px rgba(109,76,65,0.08); position:relative; z-index:5; }
+    #tabbar-fill { display:none; }
+    #content { order:1; }
+    .tab-btn { flex:1; background:none; border:none; display:flex; flex-direction:column; align-items:center; cursor:pointer; padding:2px 0; font-family:inherit; -webkit-tap-highlight-color:transparent; }
     .tab-icon-wrap { font-size:22px; margin-bottom:3px; width:36px; height:36px; display:flex; align-items:center; justify-content:center; border-radius:10px; transition:background 0.2s; color:#C8A882; }
     .tab-icon-wrap svg { width:22px; height:22px; }
     .tab-icon-wrap.active { background:#F0E6D3; color:#6D4C41; }
@@ -245,7 +265,84 @@
     .check-item:last-child { border-bottom:none; }
     .check-dot { width:7px; height:7px; border-radius:50%; flex-shrink:0; margin-top:6px; }
     /* 等級卡片列 */
+    #tab-home { min-height: 100%; background: #F5EDE3; }
     #levelCardList { padding: 14px 16px 24px; display: flex; flex-direction: column; gap: 12px; }
+    #goldBanner { margin: 14px 16px 0; padding: 18px 16px; border-radius: 20px; background: linear-gradient(135deg,#D9BE94,#C8A882 60%,#B8956A); color: #3E2723; display: flex; align-items: center; gap: 14px; cursor: pointer; border: 2px solid #E8D5B5; box-shadow: 0 4px 14px rgba(141,110,99,.25); width: calc(100% - 32px); text-align: left; font-family: inherit; }
+    #goldBanner .gb-icon { width: 56px; height: 56px; border-radius: 16px; background: rgba(255,255,255,.55); display:flex; align-items:center; justify-content:center; flex-shrink:0; }
+    #goldBanner .gb-title { font-size: 19px; font-weight: 800; letter-spacing: 1px; }
+    #goldBanner .gb-sub { font-size: 12px; margin-top: 3px; color: #5D4037; }
+    #goldBanner .gb-arrow { margin-left:auto; font-size: 24px; color:#6D4C41; }
+    .gm-card { background:#fff; border-radius:16px; padding:14px; display:flex; align-items:center; gap:12px; margin:0 16px 12px; width:calc(100% - 32px); border:1px solid #E8DCCB; text-align:left; font-family:inherit; cursor:pointer; color:#3E2723; }
+    .gm-card .gm-ic { width:48px; height:48px; border-radius:14px; background:#F5EDE3; display:flex; align-items:center; justify-content:center; flex-shrink:0; }
+    .gm-card .gm-t { font-size:16px; font-weight:700; }
+    .gm-card .gm-s { font-size:12px; color:#A1887F; margin-top:2px; }
+    .gm-card .gm-a { margin-left:auto; color:#A1887F; font-size:22px; }
+    .gq-wrap { padding:16px 16px 32px; display:flex; flex-direction:column; gap:12px; }
+    .gq-card { background:#fff; border-radius:16px; border:1px solid #E8DCCB; overflow:hidden; }
+    .gq-q { display:flex; gap:10px; align-items:flex-start; padding:14px; background:#F8F1E7; font-weight:700; font-size:15px; color:#3E2723; line-height:1.5; }
+    .gq-badge { flex-shrink:0; width:24px; height:24px; border-radius:50%; background:#8D6E63; color:#fff; font-size:13px; display:flex; align-items:center; justify-content:center; font-weight:700; }
+    .gq-badge.a { background:#C8A882; }
+    .gq-a { padding:14px; font-size:14px; color:#5D4037; line-height:1.7; }
+    .gq-ans { display:flex; gap:10px; align-items:flex-start; }
+    .gq-row { display:flex; gap:10px; align-items:flex-start; padding:6px 0; }
+    .gq-tag { flex-shrink:0; background:#E8D5B5; color:#6D4C41; border-radius:8px; padding:2px 10px; font-size:12px; font-weight:700; }
+    .gq-note { margin-top:10px; background:#FBF3E4; border-left:4px solid #C8A882; border-radius:10px; padding:10px 12px; }
+    .gq-note-t { font-weight:800; color:#8D6E63; margin-bottom:4px; }
+    .gq-note p { margin:6px 0; }
+    .gq-small { font-size:12px; color:#A1887F; }
+    .gq-tip { text-align:center; background:#E8D5B5; color:#6D4C41; border-radius:14px; padding:12px; font-weight:700; font-size:14px; }
+    .gb-hero { background:linear-gradient(135deg,#D9BE94,#C8A882); border-radius:16px; padding:18px; text-align:center; color:#3E2723; }
+    .gb-hero-t { font-size:18px; font-weight:800; }
+    .gb-hero-s { font-size:12px; margin-top:4px; color:#5D4037; }
+    .gb-tiers { background:#fff; border:1px solid #E8DCCB; border-radius:16px; padding:14px; }
+    .gb-tiers-t { text-align:center; font-weight:800; color:#6D4C41; font-size:16px; letter-spacing:1px; margin-bottom:10px; }
+    .gb-tier { display:flex; align-items:center; gap:12px; background:#F8F1E7; border-radius:14px; padding:10px 14px 10px 10px; margin-bottom:8px; }
+    .gb-medal { flex-shrink:0; width:46px; height:46px; border-radius:50%; display:flex; align-items:center; justify-content:center; font-weight:800; font-size:15px; color:#fff; border:3px solid rgba(255,255,255,.7); box-shadow:0 2px 6px rgba(109,76,65,.25), inset 0 -3px 6px rgba(0,0,0,.12); }
+    .gb-medal.gold { background:radial-gradient(circle at 35% 30%,#F0D9A8,#C8A04E 70%); }
+    .gb-medal.silver { background:radial-gradient(circle at 35% 30%,#E9E3DA,#A9A097 70%); }
+    .gb-medal.bronze { background:radial-gradient(circle at 35% 30%,#D9A58A,#9C6446 70%); }
+    .gb-tier-mid { flex:1; color:#5D4037; font-size:14px; }
+    .gb-tier-mid b { font-size:17px; color:#3E2723; }
+    .gb-tier-amt { font-size:20px; font-weight:800; color:#8D6E63; }
+    .gb-tiers-f { text-align:center; font-size:12px; color:#A1887F; margin-top:4px; }
+    .gb-li { display:flex; gap:10px; align-items:flex-start; padding:4px 0; }
+    /* 個人年度獎金：鼠尾草綠主題（與其他頁區分） */
+    .theme-sage .gb-hero { background:linear-gradient(135deg,#A3B18A,#7F9168); color:#fff; }
+    .theme-sage .gb-hero-s { color:#EEF3E4; }
+    .theme-sage .gq-card, .theme-sage .gb-tiers { border-color:#D3DBC3; }
+    .theme-sage .gq-q { background:#E3E9D5; color:#3F4A32; }
+    .theme-sage .gq-badge { background:#6B7F55; }
+    .theme-sage .gq-a { color:#46503A; }
+    .theme-sage .gb-dot { background:#8FA277; }
+    .theme-sage .gb-tiers-t { color:#4F6140; }
+    .theme-sage .gb-tier { background:#EEF2E3; }
+    .theme-sage .gb-tier-lv { background:#6B7F55; }
+    .theme-sage .gb-tier-mid { color:#46503A; }
+    .theme-sage .gb-tier-mid b { color:#2F3A24; }
+    .theme-sage .gb-tier-amt { color:#6B7F55; }
+    .theme-sage .gb-tiers-f { color:#8A9777; }
+    .theme-sage .gq-tag { background:#D8E0C6; color:#4F6140; }
+    .theme-sage .gq-note { background:#F1F4E6; border-left-color:#8FA277; }
+    .theme-sage .gq-note-t { color:#5E7348; }
+    .theme-sage .gb-ex-t { color:#4F6140; }
+    .theme-sage .gb-step { background:#EEF2E3; }
+    .theme-sage .gb-result { background:#F1F4E6; border-color:#8FA277; }
+    .theme-sage .gb-result-h { color:#5E7348; }
+    .theme-sage .gb-money { border-bottom-color:#D3DBC3; }
+    .theme-sage .gb-money b, .theme-sage .gb-result-f { color:#4F6140; }
+    .gb-dot { flex-shrink:0; width:7px; height:7px; border-radius:50%; background:#C8A882; margin-top:9px; }
+    .gb-ex-t { margin:14px 0 8px; font-weight:800; color:#6D4C41; font-size:15px; }
+    .gb-step { display:flex; gap:10px; align-items:flex-start; background:#F8F1E7; border-radius:12px; padding:10px; margin-bottom:8px; }
+    .gb-result { background:#FBF3E4; border:1.5px solid #C8A882; border-radius:14px; padding:12px; margin-top:10px; }
+    .gb-result-h { font-weight:800; color:#8D6E63; margin-bottom:6px; }
+    .gb-money { display:flex; justify-content:space-between; align-items:center; padding:6px 0; border-bottom:1px dashed #E0CDB0; }
+    .gb-money b { font-size:18px; color:#6D4C41; }
+    .gb-result-f { text-align:center; margin-top:8px; font-weight:700; color:#6D4C41; }
+    .gh-year { flex-shrink:0; background:#8D6E63; color:#fff; border-radius:10px; padding:2px 10px; font-size:14px; font-weight:800; }
+    .gh-link { display:flex; align-items:center; gap:10px; background:#F8F1E7; border-radius:12px; padding:12px; margin-bottom:8px; color:#5D4037; text-decoration:none; font-weight:700; }
+    .gh-link:last-child { margin-bottom:0; }
+    .gh-arrow { margin-left:auto; color:#A1887F; font-size:20px; }
+    .gm-soon { margin:40px 24px; text-align:center; color:#8D6E63; font-size:15px; line-height:1.8; }
     .level-card-btn {
       width: 100%; border: none; cursor: pointer; font-family: inherit; text-align: left;
       background: #fff; border-radius: 18px;
@@ -402,11 +499,75 @@
     .phase-item-link .phase-item-text { flex: 1; }
     .phase-item-link .link-arrow { font-size: 13px; color: #C8A882; flex-shrink: 0; }
 
+    #newbieHeaderSlot #header { padding:14px 16px 6px; }
+    #homeSections { padding:16px 16px 24px; }
+    .hm-sec { margin-bottom:22px; }
+    .hm-title { display:flex; align-items:center; gap:8px; font-size:17px; font-weight:800; color:#6D4C41; margin:0 2px 10px; }
+    .hm-title::before { content:''; width:5px; height:18px; border-radius:3px; background:#C8A882; }
+    .hm-grid { display:grid; grid-template-columns:1fr 1fr; gap:10px; }
+    .hm-grid.three { grid-template-columns:1fr 1fr 1fr; }
+    .hm-card { background:#fff; border:none; border-radius:18px; padding:14px 8px 12px; display:flex; flex-direction:column; align-items:center; gap:8px; font-family:inherit; cursor:pointer; box-shadow:0 2px 12px rgba(109,76,65,0.09); color:#3E2723; font-size:13px; font-weight:700; text-align:center; line-height:1.3; }
+    .hm-card:active { transform:scale(0.97); }
+    .hm-ic { width:48px; height:48px; border-radius:15px; background:#F5EDE3; display:flex; align-items:center; justify-content:center; }
+    .hm-card.gold { background:linear-gradient(135deg,#D9BE94,#C8A882 60%,#B8956A); border:2px solid #E8D5B5; }
+    .hm-card.gold .hm-ic { background:rgba(255,255,255,0.55); }
+    .rec-edit-btn { margin-left:auto; border:none; background:#F0E6D3; color:#6D4C41; font-weight:800; font-size:13px; border-radius:12px; padding:7px 16px; font-family:inherit; cursor:pointer; }
+    .rec-edit-btn.on { background:#6D4C41; color:#fff; }
+    .rec-wrap { padding:16px 16px 32px; }
+    .rec-form { background:#fff; border-radius:16px; padding:14px; box-shadow:0 2px 12px rgba(109,76,65,0.08); margin-bottom:16px; }
+    .rec-form-t { font-size:14px; font-weight:800; color:#6D4C41; margin-bottom:10px; }
+    .rec-input { width:100%; box-sizing:border-box; border:1.5px solid #D7C4A8; border-radius:12px; padding:11px 12px; font-size:15px; color:#3E2723; background:#FAF6F0; font-family:inherit; outline:none; margin-bottom:10px; max-width:100%; -webkit-appearance:none; appearance:none; }
+    .rec-chips { display:flex; flex-wrap:wrap; gap:8px; margin-bottom:10px; }
+    .rec-chip { border:none; background:#F5EDE3; color:#8D6E63; font-weight:700; font-size:13px; border-radius:12px; padding:8px 12px; font-family:inherit; cursor:pointer; }
+    .rec-chip.active { background:#8D6E63; color:#fff; }
+    .rec-sum { display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-bottom:16px; }
+    .rec-sum-card { background:#fff; border-radius:14px; padding:12px 14px; box-shadow:0 2px 10px rgba(109,76,65,0.08); }
+    .rec-sum-name { font-size:12px; font-weight:700; color:#A1887F; }
+    .rec-sum-num { font-size:20px; font-weight:800; color:#3E2723; margin-top:2px; }
+    .rec-sum-diff { font-size:11px; font-weight:700; color:#8D6E63; }
+    .rec-item { background:#fff; border-radius:14px; padding:12px 14px; margin-bottom:10px; box-shadow:0 2px 10px rgba(109,76,65,0.07); display:flex; align-items:center; gap:10px; font-size:14px; color:#3E2723; line-height:1.5; }
+    .rec-item-txt { flex:1; }
+    .rec-act { border:none; border-radius:10px; padding:6px 10px; font-size:12px; font-weight:700; font-family:inherit; cursor:pointer; }
+    .rec-act.e { background:#EADBC8; color:#6D4C41; }
+    .rec-act.d { background:#F3E3DF; color:#A1584A; }
+    .rec-empty { text-align:center; color:#C8A882; font-size:13px; padding:24px 0; }
+    .rcal-detail { background:#fff; border-radius:16px; padding:14px; box-shadow:0 2px 12px rgba(109,76,65,0.08); margin-bottom:6px; }
+    .rcal-detail-t { font-size:14px; font-weight:800; color:#6D4C41; margin-bottom:6px; }
+    .rcal-line { font-size:13px; color:#5D4037; padding:3px 0; }
+    .sum-grid { display:grid; grid-template-columns:repeat(4,1fr); gap:6px; }
+    .sum-cell { background:#F8F1E7; border-radius:12px; padding:10px 2px; text-align:center; }
+    .sum-num { font-size:19px; font-weight:800; color:#3E2723; }
+    .sum-lab { font-size:10.5px; color:#A1887F; margin-top:2px; font-weight:600; }
+    .mcal-tag.r { background:#E2D2C4; color:#5D4037; }
+    .mcal-tag.u { background:#C8A882; color:#3E2723; }
+    .mcal-ev { display:flex; width:24px; height:24px; }
+    .mcal-ev svg { width:24px; height:24px; }
+    .mcal-cell.has-ev { background:#F5E8D0; }
+    .mcal-cell.has-ev.selected { background:#6D4C41; }
+    .ev-card { display:flex; align-items:center; gap:12px; background:#fff; border-radius:16px; padding:12px 14px; margin-top:10px; box-shadow:0 2px 12px rgba(109,76,65,0.08); border-left:4px solid #C8A882; }
+    .ev-ic { width:46px; height:46px; border-radius:14px; background:#F5EDE3; display:flex; align-items:center; justify-content:center; flex-shrink:0; padding:5px; box-sizing:border-box; }
+    .ev-ic svg { width:100%; height:100%; }
+    .ev-date { font-size:12px; font-weight:700; color:#A1887F; }
+    .ev-title { font-size:16px; font-weight:800; color:#3E2723; margin-top:2px; }
+    .home-daily { display:flex; gap:14px; align-items:stretch; padding:16px 16px 0; }
     .hidden { display:none; }
   </style>
 </head>
 <body>
 <div id="app">
+  <!-- 等級詳情 Overlay -->
+  <div class="detail-overlay" id="levelDetailOverlay">
+    <div class="detail-header">
+      <button class="detail-back" onclick="closeLevelOverlay()">←</button>
+      <div class="detail-title" id="levelDetailTitle"></div>
+    </div>
+    <div class="sub-tab-row" id="subTabRow">
+      <button class="sub-tab-btn active" data-sub="learn" onclick="switchSubTab('learn',this)">學習</button>
+      <button class="sub-tab-btn" data-sub="daily" onclick="switchSubTab('daily',this)">每日</button>
+      <button class="sub-tab-btn" data-sub="checklist" onclick="switchSubTab('checklist',this)">檢核表</button>
+    </div>
+    <div id="levelDetailContent">
+      <div id="newbieHeaderSlot">
   <div id="header">
     <div class="header-inner">
       <div class="mini-cal">
@@ -433,19 +594,7 @@
     </div>
   </div>
 
-  <!-- 等級詳情 Overlay -->
-  <div class="detail-overlay" id="levelDetailOverlay">
-    <div class="detail-header">
-      <button class="detail-back" onclick="closeLevelOverlay()">←</button>
-      <div class="detail-title" id="levelDetailTitle"></div>
-    </div>
-    <div class="sub-tab-row" id="subTabRow">
-      <button class="sub-tab-btn active" data-sub="learn" onclick="switchSubTab('learn',this)">學習</button>
-      <button class="sub-tab-btn" data-sub="daily" onclick="switchSubTab('daily',this)">每日</button>
-      <button class="sub-tab-btn" data-sub="checklist" onclick="switchSubTab('checklist',this)">檢核表</button>
-      <button class="sub-tab-btn" data-sub="me" onclick="switchSubTab('me',this)">里程碑</button>
-    </div>
-    <div id="levelDetailContent">
+      </div>
 
       <!-- 敬請期待 -->
       <div id="comingSoon" class="coming-soon hidden" style="padding:60px 20px;">
@@ -464,10 +613,11 @@
 
       <!-- 每日 -->
       <div id="sub-daily" class="sub-tab-content tab-content hidden">
-        <div class="day-strip-wrap">
-          <div class="day-strip-label">📅 點選查看 Day 1-90 的紀錄</div>
+        <div class="day-strip-wrap" id="dayStripWrap">
+          <div class="day-strip-label">點選查看 Day 1-90 的紀錄</div>
           <div id="dailyDayStrip"></div>
         </div>
+        <div id="monthCalWrap" class="hidden"></div>
         <div id="dailyEmptyState" class="coming-soon hidden" style="padding:40px 20px;">
           <div class="coming-soon-icon">📝</div>
           <div class="coming-soon-text" id="dailyEmptyText"></div>
@@ -493,8 +643,8 @@
             <div id="storyQuotaList"></div>
           </div>
 
-          <div class="quota-section">
-            <div class="quota-section-head"><span>每日習慣</span><span id="habitQuotaCount">0/3</span></div>
+          <div class="quota-section" id="habitSection">
+            <div class="quota-section-head"><span id="habitTitle">每日習慣</span><span id="habitQuotaCount">0/3</span></div>
             <div id="habitQuotaList"></div>
           </div>
         </div>
@@ -516,26 +666,82 @@
         </div>
       </div>
 
-      <!-- 我的 -->
-      <div id="sub-me" class="sub-tab-content hidden">
-        <div class="section-title">⛳ 里程碑</div>
-        <div class="milestone-row" id="milestoneRow"></div>
-        <div class="section-title">📊 個人總覽</div>
-        <div class="me-stats-card" id="meStatsCard"></div>
-      </div>
     </div>
+  </div>
+
+  <div class="detail-overlay" id="recordOverlay">
+    <div class="detail-header" style="flex-shrink:0;">
+      <button class="detail-back" onclick="closeRecord()">←</button>
+      <div class="detail-title" id="recordTitle"></div>
+      <button class="rec-edit-btn" id="recEditBtn" onclick="toggleRecEdit()">編輯</button>
+    </div>
+    <div id="recordBody" style="flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;background:#F5EDE3;"></div>
+  </div>
+  <div id="tabbar">
+    <button class="tab-btn" onclick="switchTab('home',this)">
+      <div class="tab-icon-wrap active">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M3 9.5L12 3l9 6.5V20a1 1 0 01-1 1H4a1 1 0 01-1-1V9.5z"/>
+          <path d="M9 21V12h6v9"/>
+        </svg>
+      </div>
+      <span class="tab-label active">首頁</span>
+    </button>
+    <button class="tab-btn" onclick="switchTab('training',this)">
+      <div class="tab-icon-wrap">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2 9l10-5 10 5-10 5z"/><path d="M6 11.5V16c0 1.5 2.7 3 6 3s6-1.5 6-3v-4.5"/><path d="M22 9v6"/></svg>
+      </div>
+      <span class="tab-label">培訓</span>
+    </button>
+    <button class="tab-btn" onclick="switchTab('traffic',this)">
+      <div class="tab-icon-wrap">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M12 20V10"/>
+          <path d="M18 20V4"/>
+          <path d="M6 20v-4"/>
+          <path d="M15 7l3-3 3 3"/>
+        </svg>
+      </div>
+      <span class="tab-label">引流</span>
+    </button>
+    <button class="tab-btn" onclick="switchTab('marketing',this)">
+      <div class="tab-icon-wrap">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11v2a1 1 0 001 1h3l6 4V6L7 10H4a1 1 0 00-1 1z"/><path d="M17 9a4 4 0 010 6"/><path d="M19.5 6.5a8 8 0 010 11"/></svg>
+      </div>
+      <span class="tab-label">行銷</span>
+    </button>
+    <button class="tab-btn" onclick="switchTab('review',this)">
+      <div class="tab-icon-wrap">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="5" width="16" height="16" rx="3"/><path d="M8 3v4M16 3v4M4 10h16"/><path d="M9 15l2 2 4-4"/></svg>
+      </div>
+      <span class="tab-label">復盤</span>
+    </button>
   </div>
 
   <div id="content">
     <!-- 首頁 -->
     <div id="tab-home" class="tab-content">
-      <!-- 等級卡片列 -->
-      <div id="levelCardList"></div>
+      <div class="home-daily">
+        <div class="mini-cal">
+          <div class="mini-cal-top" id="hdMonth"></div>
+          <div class="mini-cal-body"><div class="mini-cal-day-num" id="hdDay"></div><div class="mini-cal-weekday" id="hdWeek"></div></div>
+        </div>
+        <div class="energy-box" style="flex:1;min-width:0;display:flex;flex-direction:column;justify-content:center;">
+          <div class="energy-label">MORE能量補給站</div>
+          <div class="energy-text" id="hdQuote" style="font-size:15px;"></div>
+        </div>
+      </div>
+      <div style="padding:18px 16px 0;"><div class="hm-title">MORE行事曆</div><div id="homeCalWrap"></div><div id="homeEvents"></div></div>
+      <div id="homeSections"></div>
     </div>
 
     <!-- 復盤 -->
     <div id="tab-review" class="tab-content hidden">
-      <div id="reviewCardList" style="padding:16px;display:flex;flex-direction:column;gap:12px;"></div>
+      <div style="padding:16px 16px 0;"><div id="recCalWrap"></div><div id="recCalDetail"></div></div>
+      <div class="hm-title" style="margin:18px 18px 0;">復盤</div>
+      <div id="reviewCardList" style="padding:12px 16px 0;display:flex;flex-direction:column;gap:12px;"></div>
+      <div class="hm-title" style="margin:22px 18px 0;">紀錄</div>
+      <div id="recordCardList" style="padding:12px 16px 28px;display:flex;flex-direction:column;gap:12px;"></div>
     </div>
 
     <!-- 復盤詳情 Overlay -->
@@ -594,6 +800,13 @@
     </div>
 
     <!-- 引流詳情 Overlay -->
+    <div id="tab-marketing" class="tab-content hidden">
+      <div id="recruitCardList" style="padding:16px;display:flex;flex-direction:column;gap:12px;"></div>
+    </div>
+    <div id="tab-training" class="tab-content hidden">
+      <!-- 等級卡片列 -->
+      <div id="levelCardList"></div>
+    </div>
     <div id="tab-qa" class="tab-content hidden">
       <div class="coming-soon" style="padding:60px 20px;">
         <div class="coming-soon-icon">💬</div>
@@ -602,57 +815,6 @@
     </div>
   </div>
 
-  <div id="tabbar">
-    <button class="tab-btn" onclick="switchTab('home',this)">
-      <div class="tab-icon-wrap active">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-          <path d="M3 9.5L12 3l9 6.5V20a1 1 0 01-1 1H4a1 1 0 01-1-1V9.5z"/>
-          <path d="M9 21V12h6v9"/>
-        </svg>
-      </div>
-      <span class="tab-label active">首頁</span>
-    </button>
-    <button class="tab-btn" onclick="switchTab('story',this)">
-      <div class="tab-icon-wrap">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-          <rect x="5" y="2" width="14" height="20" rx="3"/>
-          <circle cx="12" cy="17" r="1.2" fill="currentColor" stroke="none"/>
-          <path d="M9 7h6M9 11h4"/>
-        </svg>
-      </div>
-      <span class="tab-label">限動</span>
-    </button>
-    <button class="tab-btn" onclick="switchTab('traffic',this)">
-      <div class="tab-icon-wrap">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-          <path d="M12 20V10"/>
-          <path d="M18 20V4"/>
-          <path d="M6 20v-4"/>
-          <path d="M15 7l3-3 3 3"/>
-        </svg>
-      </div>
-      <span class="tab-label">引流</span>
-    </button>
-    <button class="tab-btn" onclick="switchTab('review',this)">
-      <div class="tab-icon-wrap">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-          <path d="M12 2a10 10 0 100 20A10 10 0 0012 2z"/>
-          <path d="M12 6v6l4 2"/>
-        </svg>
-      </div>
-      <span class="tab-label">復盤</span>
-    </button>
-    <button class="tab-btn" onclick="switchTab('qa',this)">
-      <div class="tab-icon-wrap">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-          <path d="M21 15a2 2 0 01-2 2H7l-4 4V5a2 2 0 012-2h14a2 2 0 012 2z"/>
-          <path d="M9.5 9.5C9.5 8.1 10.6 7 12 7s2.5 1.1 2.5 2.5c0 1.5-1.5 2-2.5 2.5"/>
-          <circle cx="12" cy="15" r="0.8" fill="currentColor" stroke="none"/>
-        </svg>
-      </div>
-      <span class="tab-label">QA</span>
-    </button>
-  </div>
 
   <!-- 品牌詳情 Overlay -->
   <!-- 婕樂纖品牌 Overlay -->
@@ -985,6 +1147,22 @@
     </div>
     <div id="trafficDetailBody" style="flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;background:#F5EDE3;"></div>
   </div>
+  <!-- 金MORE獎 Overlays -->
+  <div class="detail-overlay" id="goldMoreOverlay">
+    <div class="detail-header" style="flex-shrink:0;">
+      <button class="detail-back" onclick="closeGoldMore()">←</button>
+      <div class="detail-title">金MORE獎</div>
+    </div>
+    <div id="goldMoreBody" style="flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;background:#F5EDE3;padding-top:16px;"></div>
+  </div>
+  <div class="detail-overlay" id="goldSubOverlay" style="z-index:1000;">
+    <div class="detail-header" style="flex-shrink:0;">
+      <button class="detail-back" onclick="closeGoldSub()">←</button>
+      <div class="detail-title" id="goldSubTitle"></div>
+    </div>
+    <div id="goldSubBody" style="flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;background:#F5EDE3;"></div>
+  </div>
+  <div id="tabbar-fill"></div>
 </div>
 
 <script>
@@ -1056,7 +1234,7 @@ const LEARNING_PATH = {
         '學習售後服務 SOP 與常見問題回覆',
         '練習使用團隊記帳 APP 記錄一筆訂單',
         '完成第一筆真實成交或邀約',
-        '與主管進行銷售複盤討論',
+        '與上家進行銷售複盤討論',
       ],
     },
   ],
@@ -1069,17 +1247,27 @@ const LEARNING_PATH = {
 const DAILY_QUOTA = {
   newbie: {
     stories: [
-      { key:'life',    icon:'🌿', label:'生活限動',     target:3 },
-      { key:'product', icon:'✨', label:'產品相關限動', target:2 },
-      { key:'learn',   icon:'📖', label:'學習/成長分享', target:1 },
+      { key:'life',    icon:'<svg width="30" height="30" viewBox="0 0 30 30"><circle cx="15" cy="15" r="14" fill="#EADBC8"/><path d="M15 24V13" stroke="#6D4C41" stroke-width="2" stroke-linecap="round"/><path d="M15 15c-5 0-7-3-7-6 5 0 7 2 7 6z" fill="#A1887F"/><path d="M15 12c0-4 2-6 6-6 0 4-2 6-6 6z" fill="#C8A882"/></svg>', label:'生活限動',     target:3 },
+      { key:'product', icon:'<svg width="30" height="30" viewBox="0 0 30 30"><circle cx="15" cy="15" r="14" fill="#EADBC8"/><path d="M15 6l2.2 5.3 5.8.5-4.4 3.8 1.4 5.6L15 18.2 9.9 21.2l1.4-5.6L6.9 11.8l5.8-.5z" fill="#C8A882" stroke="#8D6E63" stroke-width="1.5" stroke-linejoin="round"/></svg>', label:'產品相關限動', target:2 },
+      { key:'learn',   icon:'<svg width="30" height="30" viewBox="0 0 30 30"><circle cx="15" cy="15" r="14" fill="#EADBC8"/><path d="M15 10c-2-1.5-5-1.8-8-1v12c3-.8 6-.5 8 1 2-1.5 5-1.8 8-1V9c-3-.8-6-.5-8 1z" fill="#fff" stroke="#8D6E63" stroke-width="1.8" stroke-linejoin="round"/><path d="M15 10v12" stroke="#8D6E63" stroke-width="1.8"/></svg>', label:'學習/成長分享', target:1 },
     ],
-    habits: [
-      { key:'morning', icon:'🔥', label:'早安打卡',       target:1 },
-      { key:'night',   icon:'📝', label:'睡前復盤',       target:1 },
-      { key:'cheer',   icon:'💬', label:'幫夥伴留言打氣', target:1 },
-    ],
+    habits: [],
   },
 };
+// 三級／二級／一級輔導：每月行事曆＋限動發布＋影片發布
+['newbie','lv3','lv2','lv1'].forEach(k => {
+  DAILY_QUOTA[k] = {
+    calendar: true,
+    stories: [
+      { key:'life',    icon:'<svg width="30" height="30" viewBox="0 0 30 30"><circle cx="15" cy="15" r="14" fill="#EADBC8"/><path d="M15 24V13" stroke="#6D4C41" stroke-width="2" stroke-linecap="round"/><path d="M15 15c-5 0-7-3-7-6 5 0 7 2 7 6z" fill="#A1887F"/><path d="M15 12c0-4 2-6 6-6 0 4-2 6-6 6z" fill="#C8A882"/></svg>', label:'生活限動',     target:3 },
+      { key:'product', icon:'<svg width="30" height="30" viewBox="0 0 30 30"><circle cx="15" cy="15" r="14" fill="#EADBC8"/><path d="M15 6l2.2 5.3 5.8.5-4.4 3.8 1.4 5.6L15 18.2 9.9 21.2l1.4-5.6L6.9 11.8l5.8-.5z" fill="#C8A882" stroke="#8D6E63" stroke-width="1.5" stroke-linejoin="round"/></svg>', label:'產品相關限動', target:2 },
+      { key:'learn',   icon:'<svg width="30" height="30" viewBox="0 0 30 30"><circle cx="15" cy="15" r="14" fill="#EADBC8"/><path d="M15 10c-2-1.5-5-1.8-8-1v12c3-.8 6-.5 8 1 2-1.5 5-1.8 8-1V9c-3-.8-6-.5-8 1z" fill="#fff" stroke="#8D6E63" stroke-width="1.8" stroke-linejoin="round"/><path d="M15 10v12" stroke="#8D6E63" stroke-width="1.8"/></svg>', label:'學習/成長分享', target:1 },
+    ],
+    habitsTitle: '影片與貼文',
+    habits: [ { key:'video', icon:'<svg width="30" height="30" viewBox="0 0 30 30"><circle cx="15" cy="15" r="14" fill="#EADBC8"/><rect x="6" y="9" width="18" height="12" rx="3" fill="#A1887F"/><path d="M13 12l5 3-5 3z" fill="#fff"/></svg>', label:'影片（Reels）', target:1 },
+      { key:'post', icon:'<svg width="30" height="30" viewBox="0 0 30 30"><circle cx="15" cy="15" r="14" fill="#EADBC8"/><rect x="7" y="7" width="16" height="16" rx="3" fill="#fff" stroke="#8D6E63" stroke-width="1.6"/><circle cx="12" cy="12" r="2" fill="#C8A882"/><path d="M8 21l5-5 3 3 3-3 3 4" stroke="#8D6E63" stroke-width="1.6" fill="none" stroke-linejoin="round"/></svg>', label:'貼文', target:1 } ],
+  };
+});
 
 // ════════════════════════════════════════════════════════════
 //  ✏️ 各等級檢核表（依「100+分店檢核表」內容整理）
@@ -1282,7 +1470,7 @@ function init() {
     : todayNum <= 60 ? '量變帶來質變，每天進步 1%。'
     : '你已經是核心成員，相信自己！';
 
-  buildLevelCards();
+  buildLevelCards(); buildHome(); renderHomeDaily(); recMigrate(); buildRecordCards(); renderRecordTab();
   buildReviewCards();
   buildTrafficCards();
   renderReview();
@@ -1349,6 +1537,152 @@ const LEVEL_META = {
   },
 };
 
+const GOLD_ITEMS = [
+  { key:'bonus', t:'個人年度獎金', s:'年度獎金制度與計算', svg:'<svg width="30" height="30" viewBox="0 0 30 30"><circle cx="15" cy="15" r="11" fill="#E8D5B5" stroke="#8D6E63" stroke-width="2"/><path d="M15 8v14M11.5 12c0-2 7-2 7 0s-7 2-7 4 7 2 7 0" fill="none" stroke="#6D4C41" stroke-width="2" stroke-linecap="round"/></svg>' },
+  { key:'cert', t:'個人升級獎狀', s:'升級榮耀獎狀', svg:'<svg width="30" height="30" viewBox="0 0 30 30"><rect x="4" y="6" width="22" height="15" rx="2" fill="#fff" stroke="#8D6E63" stroke-width="2"/><path d="M9 11h12M9 15h8" stroke="#C8A882" stroke-width="2" stroke-linecap="round"/><path d="M20 21l-1 6 3-2 3 2-1-6" fill="#C8A882" stroke="#8D6E63" stroke-width="1.5" stroke-linejoin="round"/></svg>' },
+  { key:'qa', t:'金MORE獎QA', s:'常見問題解答', svg:'<svg width="30" height="30" viewBox="0 0 30 30"><path d="M5 7a3 3 0 0 1 3-3h14a3 3 0 0 1 3 3v11a3 3 0 0 1-3 3H13l-6 5v-5H8a3 3 0 0 1-3-3z" fill="#E8D5B5" stroke="#8D6E63" stroke-width="2" stroke-linejoin="round"/><path d="M12 10a3 3 0 1 1 4 2.8c-.7.4-1 .8-1 1.7M15 17.5v.5" fill="none" stroke="#6D4C41" stroke-width="2" stroke-linecap="round"/></svg>' },
+  { key:'history', t:'回顧歷史金MORE獎', s:'歷屆得獎夥伴', svg:'<svg width="30" height="30" viewBox="0 0 30 30"><circle cx="15" cy="15" r="11" fill="#fff" stroke="#8D6E63" stroke-width="2"/><path d="M15 8v7l5 3" fill="none" stroke="#6D4C41" stroke-width="2" stroke-linecap="round"/></svg>' }
+];
+function openGoldMore() {
+  document.getElementById('goldMoreBody').innerHTML = GOLD_ITEMS.map(i =>
+    `<button class="gm-card" onclick="openGoldSub('${i.key}')"><div class="gm-ic">${i.svg}</div><div><div class="gm-t">${i.t}</div><div class="gm-s">${i.s}</div></div><div class="gm-a">›</div></button>`
+  ).join('');
+  document.getElementById('goldMoreOverlay').classList.add('open');
+}
+function closeGoldMore() { document.getElementById('goldMoreOverlay').classList.remove('open'); }
+function openGoldSub(key) {
+  const it = GOLD_ITEMS.find(x => x.key === key);
+  document.getElementById('goldSubTitle').textContent = it.t;
+  document.getElementById('goldSubBody').style.background = '#F5EDE3';
+  if (key === 'bonus') { document.getElementById('goldSubBody').innerHTML = renderGoldBonus(); document.getElementById('goldSubOverlay').classList.add('open'); return; }
+  if (key === 'history') { document.getElementById('goldSubBody').innerHTML = renderGoldHistory(); document.getElementById('goldSubOverlay').classList.add('open'); return; }
+  if (key === 'qa') { document.getElementById('goldSubBody').innerHTML = renderGoldQA(); document.getElementById('goldSubOverlay').classList.add('open'); return; }
+  document.getElementById('goldSubBody').innerHTML = `<div class="gm-soon"><div style="margin-bottom:12px;transform:scale(1.6)">${it.svg}</div>內容整理中<br>敬請期待</div>`;
+  document.getElementById('goldSubOverlay').classList.add('open');
+}
+function renderGoldBonus() {
+  const sec = (n, t, body) => `<div class="gq-card"><div class="gq-q"><span class="gq-badge">${n}</span><span>${t}</span></div><div class="gq-a">${body}</div></div>`;
+  const li = (t) => `<div class="gb-li"><span class="gb-dot"></span><span>${t}</span></div>`;
+  return `<div class="gq-wrap">
+    <div class="gb-hero"><div class="gb-hero-t">年度獎勵金領取方式說明</div><div class="gb-hero-s">每年由團隊長統一結算</div></div>
+    <div class="gb-tiers">
+      <div class="gb-tiers-t">2026 個人年度獎金</div>
+      <div class="gb-tier"><div class="gb-medal gold">一級</div><div class="gb-tier-mid">年度業績 <b>90 萬</b></div><div class="gb-tier-amt">$5,000</div></div>
+      <div class="gb-tier"><div class="gb-medal silver">二級</div><div class="gb-tier-mid">年度業績 <b>30 萬</b></div><div class="gb-tier-amt">$3,000</div></div>
+      <div class="gb-tier"><div class="gb-medal bronze">三級</div><div class="gb-tier-mid">年度業績 <b>10 萬</b></div><div class="gb-tier-amt">$666</div></div>
+      <div class="gb-tiers-f">年度獎勵金於每年金 MORE 獎頒發表揚</div>
+    </div>
+    ${sec('一','年度結算方式',
+      li('年度獎勵金每年由團隊長統一結算') +
+      li('計算期間為當年度 <b>1/1 – 12/31</b>') +
+      li('僅採計<b>系統內</b>的補貨金額') +
+      `<div class="gq-note"><div class="gq-note-t">注意</div><p><b>蝦皮出貨金額不列入計算</b></p></div>`)}
+    ${sec('二','獎勵金資格',
+      li('當年度內達成對應級別的「年度補貨門檻」') +
+      li('即可於<b>隔年度</b>領取對應級別的年度獎勵金') +
+      li('並受邀參加「金 MORE 獎」表揚典禮') +
+      li('各級別門檻與獎勵金金額，請以公告圖片為準'))}
+    ${sec('三','升級者的獎勵金計算方式（可累計）',
+      `<p style="margin:0 0 8px"><b>年度內若有升級，獎勵金「可以累計領取」</b></p>
+       <div class="gq-note"><div class="gq-note-t">重點說明</div>
+         <p>升級後，補貨金額需<b>重新計算</b></p>
+         <p>各級別的年度業績<b>分段計算、不合併、不回溯</b></p></div>
+       <div class="gb-ex-t">實際舉例說明（最重要）</div>
+       <p style="margin:0 0 8px">假設夥伴於同一年度內有升級：</p>
+       <div class="gb-step"><span class="gq-tag">1–6 月</span><div><b>三級</b><br>累積年度補貨達 <b>10 萬</b><br>符合【三級年度獎勵金資格】</div></div>
+       <div class="gb-step"><span class="gq-tag">7–12 月</span><div>升為<b>二級</b>，升級後重新計算<br>累積年度補貨達 <b>30 萬</b><br>符合【二級年度獎勵金資格】</div></div>
+       <div class="gb-result"><div class="gb-result-h">隔年度可領取</div>
+         <div class="gb-money"><span>三級年度獎勵金</span><b>$666</b></div>
+         <div class="gb-money"><span>二級年度獎勵金</span><b>$3,000</b></div>
+         <div class="gb-result-f">共可領取兩筆獎勵金</div></div>
+       <p style="margin:10px 0 0">每達成一個級別的年度門檻，就會多一筆對應級別的年度獎勵金。</p>`)}
+    ${sec('四','獎勵金由誰支付', li('<b>直屬上家</b>支付'))}
+  </div>`;
+}
+const GOLD_HISTORY = [
+  { year:'2025', title:'第一屆', videos:[
+    { t:'頒獎篇', url:'https://youtu.be/vxCiRRpXAsY' },
+    { t:'遊戲篇', url:'https://youtu.be/JLlD4x24Ec8' }
+  ] }
+];
+function renderGoldHistory() {
+  const play = '<svg width="22" height="22" viewBox="0 0 22 22"><circle cx="11" cy="11" r="10" fill="#C8A882"/><path d="M9 7l6 4-6 4z" fill="#fff"/></svg>';
+  return '<div class="gq-wrap">' + GOLD_HISTORY.map(h =>
+    `<div class="gq-card"><div class="gq-q"><span class="gh-year">${h.year}</span><span>${h.title}</span></div><div class="gq-a">` +
+    h.videos.map(v => `<a class="gh-link" href="${v.url}" target="_blank" rel="noopener">${play}<span>${v.t}</span><span class="gh-arrow">›</span></a>`).join('') +
+    `</div></div>`).join('') + '</div>';
+}
+function renderGoldQA() {
+  const q = (title, body) => `<div class="gq-card"><div class="gq-q"><span class="gq-badge">Q</span><span>${title}</span></div><div class="gq-a">${body}</div></div>`;
+  const short = (t) => `<div class="gq-ans"><span class="gq-badge a">A</span><span>${t}</span></div>`;
+  return `<div class="gq-wrap">
+    ${q('金MORE獎誰可以參加？', short('全部 MORE 團隊的夥伴都可以參加！'))}
+    ${q('參加條件', `
+      <div class="gq-row"><span class="gq-tag">1 年</span>加盟一年、持續穩定補貨，<b>免費參加</b></div>
+      <div class="gq-row"><span class="gq-tag">半年</span>加盟半年、持續穩定補貨，<b>半額餐費參加</b></div>
+      <div class="gq-note"><div class="gq-note-t">注意</div>
+        <p>夥伴加盟未達半年或一年，但<b>個人業績有達標</b>：<br><b>上家必須幫忙付全額餐費</b></p>
+        <p>夥伴加盟未達半年或一年，但<b>晉升升級輔導督導</b>：<br><b>上家必須幫忙付全額餐費</b></p>
+        <p class="gq-small">因為夥伴是受獎者</p>
+      </div>`)}
+    ${q('金MORE獎餐費誰付？', short('由自己的<b>直屬上家</b>支付（家屬一律自費）'))}
+    ${q('夥伴達標個人業績的費用誰支付？', short('<b>直屬上家</b>支付'))}
+    ${q('夥伴達標但未能到現場還需要給嗎？', short('需要喔！因為這是他年度努力來的獎勵'))}
+    ${q('夥伴升級三級輔導督導的徽章誰付？', short('<b>直屬上家</b>'))}
+    ${q('金MORE獎的抽獎禮由誰支付？', short('全由<b>直屬皇家</b>贊助'))}
+    <div class="gq-tip">如有夥伴吃素，請提早告知</div>
+  </div>`;
+}
+function closeGoldSub() { document.getElementById('goldSubOverlay').classList.remove('open'); }
+
+
+const HOME_SECTIONS = [
+  { title:'團隊', cols:3, items:[
+    { t:'金MORE獎', ic:'gold', gold:true, act:'openGoldMore()' },
+    { t:'團隊規定', ic:'rules' },
+    { t:'活動照', ic:'photo' } ] },
+  { title:'公司', items:[
+    { t:'階級升降', ic:'level' },
+    { t:'亂價違紀', ic:'price' },
+    { t:'雲倉使用', ic:'cloud' },
+    { t:'課程活動', ic:'class' } ] },
+  { title:'產品', items:[
+    { t:'纖體班', ic:'slim' },
+    { t:'產品 FABEQ', ic:'fabeq' },
+    { t:'產品適合誰', ic:'who' },
+    { t:'產品搭配功效', ic:'combo' } ] },
+  { title:'帳務系統', items:[
+    { t:'顧客報價計算', ic:'quote', act:"window.open('https://jamie221015-ui.github.io/calculator/','_blank')" },
+    { t:'個人記帳系統', ic:'book', act:"window.open('https://jamie221015-ui.github.io/book/','_blank')" } ] },
+];
+const HOME_ICONS = {"gold": "<svg width=\"28\" height=\"28\" viewBox=\"0 0 28 28\" fill=\"none\" stroke=\"#8D6E63\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M9 5h10v6a5 5 0 0 1-10 0z\" fill=\"#fff\"/><path d=\"M9 7H5v1.5A3.5 3.5 0 0 0 8.500 12M19 7h4v1.5A3.5 3.5 0 0 1 19.500 12\"/><path d=\"M14 16v4M10 23h8\"/><path d=\"M14 7l1 2 2 .3-1.500 1.400.4 2-1.900-1-1.900 1 .4-2L11 9.300 13 9z\" fill=\"#C8A882\" stroke=\"none\"/></svg>", "rules": "<svg width=\"28\" height=\"28\" viewBox=\"0 0 28 28\" fill=\"none\" stroke=\"#8D6E63\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><rect x=\"6\" y=\"4\" width=\"16\" height=\"20\" rx=\"3\" fill=\"#fff\"/><path d=\"M10 10h8M10 14h8M10 18h5\"/></svg>", "photo": "<svg width=\"28\" height=\"28\" viewBox=\"0 0 28 28\" fill=\"none\" stroke=\"#8D6E63\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><rect x=\"4\" y=\"7\" width=\"20\" height=\"15\" rx=\"3\" fill=\"#fff\"/><circle cx=\"14\" cy=\"14.500\" r=\"4\" fill=\"#EADBC8\"/><path d=\"M10 7l1.500-2.500h5L18 7\"/></svg>", "level": "<svg width=\"28\" height=\"28\" viewBox=\"0 0 28 28\" fill=\"none\" stroke=\"#8D6E63\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M9 22V8M9 8l-4 4M9 8l4 4\"/><path d=\"M19 6v14M19 20l-4-4M19 20l4-4\"/></svg>", "price": "<svg width=\"28\" height=\"28\" viewBox=\"0 0 28 28\" fill=\"none\" stroke=\"#8D6E63\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><circle cx=\"14\" cy=\"14\" r=\"10\" fill=\"#fff\"/><path d=\"M8 8l12 12\"/><path d=\"M16.500 11c0-1.500-5-1.500-5 0s5 1.500 5 3-5 1.500-5 0\"/></svg>", "cloud": "<svg width=\"28\" height=\"28\" viewBox=\"0 0 28 28\" fill=\"none\" stroke=\"#8D6E63\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M8 20a5 5 0 0 1-.5-9.900A6 6 0 0 1 19 9.500 4.500 4.500 0 0 1 19.500 20z\" fill=\"#fff\"/></svg>", "class": "<svg width=\"28\" height=\"28\" viewBox=\"0 0 28 28\" fill=\"none\" stroke=\"#8D6E63\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M3 11l11-5 11 5-11 5z\" fill=\"#fff\"/><path d=\"M7 13.500V18c0 1.500 3 3 7 3s7-1.500 7-3v-4.500\"/></svg>", "slim": "<svg width=\"28\" height=\"28\" viewBox=\"0 0 28 28\" fill=\"none\" stroke=\"#8D6E63\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M10 4h8l-1.500 7c3 1.500 4 5 3.500 10H8c-.5-5 .5-8.500 3.500-10z\" fill=\"#fff\"/><path d=\"M11 16h6\"/></svg>", "fabeq": "<svg width=\"28\" height=\"28\" viewBox=\"0 0 28 28\" fill=\"none\" stroke=\"#8D6E63\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><circle cx=\"14\" cy=\"14\" r=\"10\" fill=\"#fff\"/><path d=\"M10 10h8M10 14h6M10 18h4\"/></svg>", "who": "<svg width=\"28\" height=\"28\" viewBox=\"0 0 28 28\" fill=\"none\" stroke=\"#8D6E63\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><circle cx=\"11\" cy=\"10\" r=\"3.500\" fill=\"#fff\"/><path d=\"M4 22c0-4 3-6.500 7-6.500s7 2.500 7 6.500\"/><path d=\"M19 8.500a3 3 0 0 1 0 5.500M22 20c0-2.500-1.500-4.500-3.500-5.500\"/></svg>", "combo": "<svg width=\"28\" height=\"28\" viewBox=\"0 0 28 28\" fill=\"none\" stroke=\"#8D6E63\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><circle cx=\"10\" cy=\"14\" r=\"6\" fill=\"#fff\"/><circle cx=\"18\" cy=\"14\" r=\"6\" fill=\"#EADBC8\"/></svg>", "quote": "<svg width=\"28\" height=\"28\" viewBox=\"0 0 28 28\" fill=\"none\" stroke=\"#8D6E63\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><rect x=\"5\" y=\"4\" width=\"18\" height=\"21\" rx=\"3\" fill=\"#fff\"/><path d=\"M9 9h10M9 13h10\"/><path d=\"M9 18h4\"/><circle cx=\"18\" cy=\"19\" r=\"2\" fill=\"#C8A882\" stroke=\"none\"/></svg>", "book": "<svg width=\"28\" height=\"28\" viewBox=\"0 0 28 28\" fill=\"none\" stroke=\"#8D6E63\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M14 8c-2-1.500-5-1.800-9-1v14c4-.8 7-.5 9 1 2-1.500 5-1.800 9-1V7c-4-.8-7-.5-9 1z\" fill=\"#fff\"/><path d=\"M14 8v14\"/></svg>"};
+function renderSections(secs, list) {
+  return secs.map((sec, si) =>
+    `<div class="hm-sec"><div class="hm-title">${sec.title}</div><div class="hm-grid ${sec.cols===3?'three':''}">` +
+    sec.items.map((it, ii) => `<button class="hm-card ${it.gold?'gold':''}" onclick="${it.act || `openHomeSoon(${si},${ii},'${list}')`}"><div class="hm-ic">${HOME_ICONS[it.ic]}</div><span>${it.t}</span></button>`).join('') +
+    `</div></div>`).join('');
+}
+const _sv = (inner) => '<svg width="28" height="28" viewBox="0 0 28 28" fill="none" stroke="#8D6E63" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">' + inner + '</svg>';
+HOME_ICONS.flow = _sv('<rect x="4" y="4" width="8" height="6" rx="2" fill="#fff"/><rect x="16" y="11" width="8" height="6" rx="2" fill="#EADBC8"/><rect x="4" y="18" width="8" height="6" rx="2" fill="#fff"/><path d="M8 10v3a2 2 0 0 0 2 2h6M16 14h-6a2 2 0 0 0-2 2v2"/>');
+HOME_ICONS.skill = _sv('<path d="M14 4a7 7 0 0 0-4 12.700V19h8v-2.300A7 7 0 0 0 14 4z" fill="#fff"/><path d="M11 22h6M12 25h4"/>');
+const RECRUIT_SECTIONS = [
+  { title:'招商', items:[
+    { t:'招募流程', ic:'flow' },
+    { t:'招商技巧', ic:'skill' },
+    { t:'招商課程', ic:'class' } ] },
+];
+function buildHome() {
+  document.getElementById('homeSections').innerHTML = renderSections(HOME_SECTIONS, 'home');
+  buildRecruitCards();
+}
+function openHomeSoon(si, ii, list) {
+  const it = (list === 'recruit' ? RECRUIT_SECTIONS : HOME_SECTIONS)[si].items[ii];
+  document.getElementById('goldSubTitle').textContent = it.t;
+  document.getElementById('goldSubBody').style.background = '#F5EDE3';
+  document.getElementById('goldSubBody').innerHTML = `<div class="gm-soon"><div style="display:flex;justify-content:center;margin-bottom:12px;transform:scale(1.6)">${HOME_ICONS[it.ic]}</div>內容整理中<br>敬請期待</div>`;
+  document.getElementById('goldSubOverlay').classList.add('open');
+}
+
 function buildLevelCards() {
   const list = document.getElementById('levelCardList');
   list.innerHTML = LEVELS.map(l => {
@@ -1373,6 +1707,7 @@ function openLevelOverlay(key) {
   const level = LEVELS.find(l => l.key === key);
   const meta = LEVEL_META[key] || {};
   document.getElementById('levelDetailTitle').textContent = level.label;
+  document.getElementById('newbieHeaderSlot').style.display = key === 'newbie' ? 'block' : 'none';
   document.getElementById('levelDetailOverlay').classList.add('open');
   document.querySelectorAll('.sub-tab-btn').forEach(b => {
     b.classList.toggle('active', b.dataset.sub === 'learn');
@@ -1422,7 +1757,6 @@ function renderLevelView() {
   if (currentSub === 'learn') renderLearnTab();
   else if (currentSub === 'daily') renderDailyTab();
   else if (currentSub === 'checklist') renderChecklistTab();
-  else renderMeTab();
 }
 
 function renderLearnTab() {
@@ -1584,8 +1918,45 @@ function selectQuotaDay(d) {
 }
 
 function backToTodayQuota() {
+  if (isCalLevel()) { const n = new Date(); calYear = n.getFullYear(); calMonth = n.getMonth(); calSelKey = dateKey(n); renderDailyTab(); return; }
   viewDayNum = todayNum;
   renderDailyTab();
+}
+
+let calYear = null, calMonth = null, calSelKey = null;
+function calInit() {
+  if (calSelKey) return;
+  const n = new Date();
+  calYear = n.getFullYear(); calMonth = n.getMonth(); calSelKey = dateKey(n);
+}
+function isCalLevel() { const q = DAILY_QUOTA[currentLevel]; return !!(q && q.calendar); }
+function currentViewKey() { if (isCalLevel()) { calInit(); return calSelKey; } return dayNumToKey(viewDayNum); }
+function keyToDate(k) { const [y,m,d] = k.split('-').map(Number); return new Date(y, m-1, d); }
+function calPrev() { calMonth--; if (calMonth < 0) { calMonth = 11; calYear--; } renderDailyTab(); }
+function calNext() { calMonth++; if (calMonth > 11) { calMonth = 0; calYear++; } renderDailyTab(); }
+function selectCalDate(k) { calSelKey = k; renderDailyTab(); }
+function dayTagsHTML(level, k) {
+  const q = DAILY_QUOTA[level];
+  const storyN = q.stories.reduce((s,it) => s + getQuotaVal(level, k, it.key), 0);
+  const vidN = getQuotaVal(level, k, 'video');
+  const postN = getQuotaVal(level, k, 'post');
+  return (storyN ? `<span class="mcal-tag s">限動${storyN}則</span>` : '') + (vidN ? `<span class="mcal-tag v">影片${vidN}則</span>` : '') + (postN ? `<span class="mcal-tag r">貼文${postN}則</span>` : '');
+}
+function renderMonthCal() {
+  calInit();
+  const wrap = document.getElementById('monthCalWrap');
+  const first = new Date(calYear, calMonth, 1);
+  const days = new Date(calYear, calMonth + 1, 0).getDate();
+  const tk = todayKey();
+  let h = `<div class="mcal"><div class="mcal-head"><button class="mcal-nav" onclick="calPrev()">‹</button><div class="mcal-title">${calYear} 年 ${calMonth+1} 月</div><button class="mcal-nav" onclick="calNext()">›</button></div><div class="mcal-grid">`;
+  h += ['日','一','二','三','四','五','六'].map(w => `<div class="mcal-wd">${w}</div>`).join('');
+  for (let i = 0; i < first.getDay(); i++) h += '<div class="mcal-cell empty"></div>';
+  for (let d = 1; d <= days; d++) {
+    const k = dateKey(new Date(calYear, calMonth, d));
+    h += `<div class="mcal-cell ${k===tk?'today':''} ${k===calSelKey?'selected':''}" onclick="selectCalDate('${k}')"><span class="mcal-num">${d}</span>${dayTagsHTML(currentLevel, k)}</div>`;
+  }
+  h += '</div></div>';
+  wrap.innerHTML = h;
 }
 
 function renderDailyTab() {
@@ -1603,18 +1974,23 @@ function renderDailyTab() {
   emptyState.classList.add('hidden');
   container.classList.remove('hidden');
 
-  buildDailyDayStrip();
+  const calMode = isCalLevel();
+  document.getElementById('dayStripWrap').classList.toggle('hidden', calMode);
+  document.getElementById('monthCalWrap').classList.toggle('hidden', !calMode);
+  if (calMode) renderMonthCal(); else buildDailyDayStrip();
 
-  const dk = dayNumToKey(viewDayNum);
-  const viewedDate = dayNumToDate(viewDayNum);
+  const dk = currentViewKey();
+  const viewedDate = calMode ? keyToDate(dk) : dayNumToDate(viewDayNum);
+  const viewingOther = calMode ? (dk !== todayKey()) : (viewDayNum !== todayNum);
+  const viewLabel = calMode ? `${viewedDate.getMonth()+1}/${viewedDate.getDate()}` : `Day ${viewDayNum}`;
   document.getElementById('dailyDateText').textContent = viewedDate.toLocaleDateString('zh-TW',{year:'numeric',month:'long',day:'numeric',weekday:'long'});
 
   const banner = document.getElementById('viewingDayBanner');
   const bannerLabel = document.getElementById('viewingDayLabel');
-  if (viewDayNum !== todayNum) {
+  if (viewingOther) {
     banner.classList.remove('hidden');
-    bannerLabel.textContent = `📅 正在查看 Day ${viewDayNum} 的紀錄`;
-    document.getElementById('dailyGreetText').textContent = `Day ${viewDayNum} 的打卡紀錄`;
+    bannerLabel.textContent = `正在查看 ${viewLabel} 的紀錄`;
+    document.getElementById('dailyGreetText').textContent = `${viewLabel} 的打卡紀錄`;
   } else {
     banner.classList.add('hidden');
     const h = new Date().getHours();
@@ -1638,6 +2014,8 @@ function renderDailyTab() {
   }).join('');
   document.getElementById('storyQuotaList').innerHTML = quota.stories.map(it => renderQuotaItem(it, dk)).join('');
 
+  document.getElementById('habitSection').classList.toggle('hidden', !quota.habits.length);
+  document.getElementById('habitTitle').textContent = quota.habitsTitle || '每日習慣';
   const habitDone = quota.habits.filter(it => getQuotaVal(currentLevel, dk, it.key) >= it.target).length;
   document.getElementById('habitQuotaCount').textContent = `${habitDone}/${quota.habits.length}`;
   document.getElementById('habitQuotaList').innerHTML = quota.habits.map(it => renderQuotaItem(it, dk)).join('');
@@ -1665,7 +2043,7 @@ function renderQuotaItem(it, dk) {
 }
 
 function adjustQuota(itemKey, delta) {
-  const dk = dayNumToKey(viewDayNum);
+  const dk = currentViewKey();
   const cur = getQuotaVal(currentLevel, dk, itemKey);
   setQuotaVal(currentLevel, dk, itemKey, cur + delta);
   renderDailyTab();
@@ -1699,7 +2077,7 @@ function renderMeTab() {
   `;
 }
 
-const mainTabs = ['home','story','traffic','review','qa'];
+const mainTabs = ['home','story','traffic','review','qa','marketing','training'];
 function switchTab(key, btn) {
   mainTabs.forEach(t => document.getElementById('tab-'+t).classList.add('hidden'));
   document.getElementById('tab-'+key).classList.remove('hidden');
@@ -1710,6 +2088,8 @@ function switchTab(key, btn) {
   btn.querySelector('.tab-icon-wrap').classList.add('active');
   btn.querySelector('.tab-label').classList.add('active');
   document.getElementById('content').scrollTop = 0;
+  if (key === 'review' || key === 'home') renderRecordTab();
+  if (key === 'home') renderHomeDaily();
 }
 
 // ── 復盤 ──────────────────────────────────────────────────
@@ -1761,7 +2141,7 @@ const REVIEW_CARDS = [
 function buildReviewCards() {
   const el = document.getElementById('reviewCardList');
   if (!el) return;
-  el.innerHTML = REVIEW_CARDS.map(c => `
+  el.innerHTML = REVIEW_CARDS.filter(c => c.key === 'month').map(c => `
     <button class="level-card-btn" onclick="openReviewOverlay('${c.key}')">
       <div class="level-card-left">
         <div class="level-card-icon" style="background:${c.bg}">${c.svg}</div>
@@ -1890,6 +2270,7 @@ function openReviewOverlay(key) {
 
 function closeReviewOverlay() {
   document.getElementById('reviewDetailOverlay').classList.remove('open');
+  if (typeof renderRecordTab === 'function') renderRecordTab();
 }
 
 function getHistoryKey(tab) { return `review_history_${tab}`; }
@@ -2060,6 +2441,7 @@ function toggleAccordion(id) {
 // ── 品牌詳情 Overlay ─────────────────────────────────────
 function closeReviewOverlay() {
   document.getElementById('reviewDetailOverlay').classList.remove('open');
+  if (typeof renderRecordTab === 'function') renderRecordTab();
 }
 
 function openDetailOverlay() {
@@ -2404,6 +2786,337 @@ const TRAFFIC_CARDS = [
       <path d="M32 10 L33.2 11.2 L36 8.5" stroke="#fff" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
     </svg>`
   },
+];
+
+
+const RECRUIT_CARDS = [
+  { key:'flow', label:'招募流程', sub:'從邀約到加盟的完整步驟', bg:'#F3EBE5',
+    svg:`<svg viewBox="0 0 44 44" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <rect x="7" y="8" width="14" height="9" rx="3" fill="#F3EBE5" stroke="#C8A882" stroke-width="1.6"/>
+      <rect x="23" y="18" width="14" height="9" rx="3" fill="#C8A882"/>
+      <rect x="7" y="29" width="14" height="9" rx="3" fill="#A1887F"/>
+      <path d="M14 17 V21 Q14 23 16 23 H23" stroke="#8D6E63" stroke-width="1.8" stroke-linecap="round"/>
+      <path d="M30 27 V30 Q30 33 27 33 H21" stroke="#8D6E63" stroke-width="1.8" stroke-linecap="round"/>
+    </svg>` },
+  { key:'skill', label:'招商技巧', sub:'邀約話術與溝通重點', bg:'#EDE8E3',
+    svg:`<svg viewBox="0 0 44 44" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <path d="M22 7 C14 7 10 13 10 18 C10 23 13 25 15 28 V31 H29 V28 C31 25 34 23 34 18 C34 13 30 7 22 7Z" fill="#F3EBE5" stroke="#C8A882" stroke-width="1.8"/>
+      <rect x="17" y="33" width="10" height="3" rx="1.5" fill="#A1887F"/>
+      <rect x="19" y="37" width="6" height="2.5" rx="1.25" fill="#C8A882"/>
+      <path d="M22 13 L24 18 L29 18.500 L25 22 L26.500 27 L22 24 L17.500 27 L19 22 L15 18.500 L20 18 Z" fill="#C8A882"/>
+    </svg>` },
+  { key:'course', label:'招商課程', sub:'系統化學習招商方法', bg:'#E6DDD5',
+    svg:`<svg viewBox="0 0 44 44" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <path d="M5 17 L22 9 L39 17 L22 25 Z" fill="#C8A882"/>
+      <path d="M11 21 V28 C11 31 16 34 22 34 C28 34 33 31 33 28 V21 L22 26 Z" fill="#F3EBE5" stroke="#A1887F" stroke-width="1.6" stroke-linejoin="round"/>
+      <path d="M39 17 V27" stroke="#8D6E63" stroke-width="2" stroke-linecap="round"/>
+      <circle cx="39" cy="29" r="2" fill="#8D6E63"/>
+    </svg>` },
+];
+function buildRecruitCards() {
+  const el = document.getElementById('recruitCardList');
+  if (!el) return;
+  el.innerHTML = RECRUIT_CARDS.map(c => `
+    <button class="level-card-btn" onclick="openRecruitOverlay('${c.key}')">
+      <div class="level-card-left">
+        <div class="level-card-icon" style="background:${c.bg}">${c.svg}</div>
+        <div>
+          <div class="level-card-title">${c.label}</div>
+          <div class="level-card-sub">${c.sub}</div>
+        </div>
+      </div>
+      <div class="level-card-arrow">›</div>
+    </button>`).join('');
+}
+function openRecruitOverlay(key) {
+  const c = RECRUIT_CARDS.find(x => x.key === key);
+  document.getElementById('trafficDetailTitle').textContent = c.label;
+  const body = document.getElementById('trafficDetailBody');
+  body.scrollTop = 0;
+  body.innerHTML = '<div class="gm-soon">內容整理中<br>敬請期待</div>';
+  document.getElementById('trafficDetailOverlay').classList.add('open');
+}
+
+
+// ════════ 復盤頁：總覽日曆 + 三種紀錄 ════════
+const REC_TYPES = {
+  fans:    { title:'粉絲成長紀錄', sub:'Instagram／Facebook／TikTok／Threads', store:'rec_fans',    bg:'#EAE3DC' },
+  upgrade: { title:'升級紀錄',     sub:'記錄每一次升級的日子',               store:'rec_upgrade', bg:'#F3EBE5' },
+  course:  { title:'課程蒐集',     sub:'記錄上過的課程',                     store:'rec_course',  bg:'#E6DDD5' },
+};
+const REC_ICONS = {
+  fans:'<svg viewBox="0 0 44 44" fill="none"><path d="M8 32 L16 22 L22 27 L35 11" stroke="#8D6E63" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/><circle cx="35" cy="11" r="3.5" fill="#C8A882"/><rect x="8" y="34" width="28" height="3" rx="1.5" fill="#D7C4A8"/></svg>',
+  upgrade:'<svg viewBox="0 0 44 44" fill="none"><path d="M22 7 L33 20 H26 V32 H18 V20 H11 Z" fill="#C8A882" stroke="#8D6E63" stroke-width="1.8" stroke-linejoin="round"/><rect x="12" y="35" width="20" height="3" rx="1.5" fill="#A1887F"/></svg>',
+  course:'<svg viewBox="0 0 44 44" fill="none"><path d="M5 17 L22 9 L39 17 L22 25 Z" fill="#C8A882"/><path d="M11 21 V28 C11 31 16 34 22 34 C28 34 33 31 33 28 V21 L22 26 Z" fill="#F3EBE5" stroke="#A1887F" stroke-width="1.6" stroke-linejoin="round"/></svg>',
+};
+const REC_PLATFORMS = [
+  { key:'ig', label:'Instagram' }, { key:'fb', label:'Facebook' },
+  { key:'tk', label:'TikTok' }, { key:'threads', label:'Threads' },
+];
+const REC_LEVELS = ['實習加盟','三級加盟','三級督導輔導','二級督導輔導','一級督導輔導','皇家督導輔導'];
+let recType = null, recEdit = false, recEditingId = null, recPlat = 'ig', recLevel = REC_LEVELS[0];
+let rcalYear = null, rcalMonth = null, rcalSel = null;
+
+function recLoad(t) { try { return JSON.parse(localStorage.getItem(REC_TYPES[t].store) || '[]'); } catch (e) { return []; } }
+function recSave(t, arr) { try { localStorage.setItem(REC_TYPES[t].store, JSON.stringify(arr)); } catch (e) {} }
+function recFmt(ts) { const d = new Date(ts); return `${d.getFullYear()}年${d.getMonth()+1}月${d.getDate()}日`; }
+function recMigrate() {
+  try {
+    if (localStorage.getItem('rec_fans_migrated')) return;
+    const old = JSON.parse(localStorage.getItem('fans_history') || '[]');
+    const out = [];
+    old.forEach((h, i) => REC_PLATFORMS.forEach(p => {
+      if (h.data && h.data[p.key] != null) out.push({ id:'m'+i+p.key, ts:h.ts || Date.now(), platform:p.key, count:h.data[p.key] });
+    }));
+    if (out.length) recSave('fans', recLoad('fans').concat(out));
+    localStorage.setItem('rec_fans_migrated', '1');
+  } catch (e) {}
+}
+function buildRecordCards() {
+  const el = document.getElementById('recordCardList');
+  if (!el) return;
+  el.innerHTML = Object.keys(REC_TYPES).map(k => {
+    const c = REC_TYPES[k];
+    return `<button class="level-card-btn" onclick="openRecord('${k}')">
+      <div class="level-card-left"><div class="level-card-icon" style="background:${c.bg}">${REC_ICONS[k]}</div>
+      <div><div class="level-card-title">${c.title}</div><div class="level-card-sub">${c.sub}</div></div></div>
+      <div class="level-card-arrow">›</div></button>`;
+  }).join('');
+}
+function openRecord(t) {
+  recType = t; recEdit = false; recEditingId = null;
+  document.getElementById('recordTitle').textContent = REC_TYPES[t].title;
+  document.getElementById('recordOverlay').classList.add('open');
+  renderRecord();
+  document.getElementById('recordBody').scrollTop = 0;
+}
+function closeRecord() {
+  document.getElementById('recordOverlay').classList.remove('open');
+  renderRecordTab();
+}
+function toggleRecEdit() { recEdit = !recEdit; recEditingId = null; renderRecord(); }
+function recPick(kind, val, btn) {
+  if (kind === 'plat') recPlat = val; else recLevel = val;
+  btn.parentNode.querySelectorAll('.rec-chip').forEach(b => b.classList.toggle('active', b === btn));
+}
+function todayInputValue() { return dateKey(new Date()); }
+function renderRecord() {
+  const t = recType;
+  const btn = document.getElementById('recEditBtn');
+  btn.textContent = recEdit ? '完成' : '編輯';
+  btn.classList.toggle('on', recEdit);
+  const list = recLoad(t).sort((a, b) => b.ts - a.ts);
+  let h = '<div class="rec-wrap">';
+  if (t === 'fans') {
+    h += '<div class="rec-sum">' + REC_PLATFORMS.map(p => {
+      const rows = list.filter(r => r.platform === p.key);
+      const cur = rows[0], prev = rows[1];
+      const diff = cur && prev ? cur.count - prev.count : null;
+      return `<div class="rec-sum-card"><div class="rec-sum-name">${p.label}</div><div class="rec-sum-num">${cur ? cur.count.toLocaleString() : '—'}</div><div class="rec-sum-diff">${diff == null ? '尚無對比' : (diff >= 0 ? '▲ ' : '▼ ') + Math.abs(diff).toLocaleString()}</div></div>`;
+    }).join('') + '</div>';
+  }
+  h += `<div class="rec-form"><div class="rec-form-t">${recEditingId ? '修改紀錄' : '新增紀錄'}</div>
+    <input type="date" class="rec-input" id="recDate" value="${todayInputValue()}">`;
+  if (t === 'fans') {
+    h += '<div class="rec-chips">' + REC_PLATFORMS.map(p => `<button class="rec-chip ${p.key === recPlat ? 'active' : ''}" onclick="recPick('plat','${p.key}',this)">${p.label}</button>`).join('') + '</div>';
+    h += '<input type="number" inputmode="numeric" class="rec-input" id="recCount" placeholder="粉絲數">';
+  } else if (t === 'upgrade') {
+    h += '<div class="rec-chips">' + REC_LEVELS.map(l => `<button class="rec-chip ${l === recLevel ? 'active' : ''}" onclick="recPick('level','${l}',this)">${l}</button>`).join('') + '</div>';
+  } else {
+    h += '<input type="text" class="rec-input" id="recName" placeholder="課程名稱，例如：短影音課">';
+  }
+  h += `<button class="save-btn" onclick="saveRec()">${recEditingId ? '儲存修改' : '儲存'}</button>`;
+  if (recEditingId) h += '<button class="save-btn" style="background:#D7C4A8;box-shadow:none;color:#6D4C41;margin-top:8px;" onclick="recEditingId=null;renderRecord()">取消修改</button>';
+  h += '</div>';
+  if (!list.length) h += '<div class="rec-empty">還沒有紀錄</div>';
+  list.forEach(r => {
+    let txt;
+    if (t === 'fans') { const p = REC_PLATFORMS.find(x => x.key === r.platform); txt = `${recFmt(r.ts)}　<b>${p ? p.label : r.platform}</b>　${Number(r.count).toLocaleString()} 位`; }
+    else if (t === 'upgrade') txt = `${recFmt(r.ts)}升${r.level}階級`;
+    else txt = `${recFmt(r.ts)}上${r.name}課`;
+    h += `<div class="rec-item"><div class="rec-item-txt">${txt}</div>` + (recEdit ? `<button class="rec-act e" onclick="editRec('${r.id}')">修改</button><button class="rec-act d" onclick="delRec('${r.id}')">刪除</button>` : '') + '</div>';
+  });
+  h += '</div>';
+  document.getElementById('recordBody').innerHTML = h;
+  if (recEditingId) {
+    const r = recLoad(t).find(x => x.id === recEditingId);
+    if (r) {
+      document.getElementById('recDate').value = dateKey(new Date(r.ts));
+      if (t === 'fans') document.getElementById('recCount').value = r.count;
+      if (t === 'course') document.getElementById('recName').value = r.name;
+    }
+  }
+}
+function saveRec() {
+  const t = recType;
+  const v = document.getElementById('recDate').value || todayInputValue();
+  const ts = new Date(v + 'T12:00:00').getTime();
+  let item = { id: recEditingId || ('r' + Date.now() + Math.floor(Math.random() * 1000)), ts };
+  if (t === 'fans') {
+    const c = document.getElementById('recCount').value;
+    if (c === '') return;
+    item.platform = recPlat; item.count = parseInt(c, 10);
+  } else if (t === 'upgrade') item.level = recLevel;
+  else {
+    const n = document.getElementById('recName').value.trim();
+    if (!n) return;
+    item.name = n;
+  }
+  let arr = recLoad(t);
+  if (recEditingId) arr = arr.map(x => x.id === recEditingId ? item : x); else arr.push(item);
+  recSave(t, arr);
+  recEditingId = null;
+  renderRecord();
+}
+function editRec(id) {
+  const r = recLoad(recType).find(x => x.id === id);
+  if (!r) return;
+  recEditingId = id;
+  if (recType === 'fans') recPlat = r.platform;
+  if (recType === 'upgrade') recLevel = r.level;
+  renderRecord();
+  document.getElementById('recordBody').scrollTop = 0;
+}
+function delRec(id) {
+  if (!confirm('確定要刪除這筆紀錄嗎？')) return;
+  recSave(recType, recLoad(recType).filter(x => x.id !== id));
+  renderRecord();
+}
+
+// 復盤頁上方總覽日曆
+function recMaps() {
+  const m = { rev:{}, upg:{}, crs:{}, fans:{} };
+  Object.keys(reviewPrompts).forEach(tab => {
+    let hist = [];
+    try { hist = JSON.parse(localStorage.getItem(getHistoryKey(tab)) || '[]'); } catch (e) {}
+    hist.forEach(e => {
+      const mm = String(e.date || '').match(/(\d{4})\D+(\d{1,2})\D+(\d{1,2})/);
+      if (mm) { const k = `${mm[1]}-${mm[2].padStart(2,'0')}-${mm[3].padStart(2,'0')}`; m.rev[k] = (m.rev[k] || 0) + 1; }
+    });
+  });
+  [['upg','upgrade'],['crs','course'],['fans','fans']].forEach(([mk, t]) => recLoad(t).forEach(r => {
+    const k = dateKey(new Date(r.ts)); (m[mk][k] = m[mk][k] || []).push(r);
+  }));
+  return m;
+}
+function recDayStats(k) {
+  let story = 0, video = 0, post = 0;
+  ['newbie','lv3','lv2','lv1'].forEach(lv => {
+    const q = DAILY_QUOTA[lv]; if (!q) return;
+    q.stories.forEach(it => story += getQuotaVal(lv, k, it.key));
+    video += getQuotaVal(lv, k, 'video');
+    post += getQuotaVal(lv, k, 'post');
+  });
+  return { story, video, post };
+}
+function rcalPrev() { rcalMonth--; if (rcalMonth < 0) { rcalMonth = 11; rcalYear--; } renderRecordTab(); }
+function rcalNext() { rcalMonth++; if (rcalMonth > 11) { rcalMonth = 0; rcalYear++; } renderRecordTab(); }
+function rcalSelect(k) { rcalSel = k; renderRecordTab(); }
+
+function renderRecSummary() {
+  const el = document.getElementById('recCalDetail');
+  if (!el) return;
+  const hel = document.getElementById('homeCalDetail');
+  const days = new Date(rcalYear, rcalMonth + 1, 0).getDate();
+  let story = 0, video = 0, post = 0;
+  for (let d = 1; d <= days; d++) { const st = recDayStats(dateKey(new Date(rcalYear, rcalMonth, d))); story += st.story; video += st.video; post += st.post; }
+  const start = new Date(rcalYear, rcalMonth, 1).getTime(), end = new Date(rcalYear, rcalMonth + 1, 1).getTime();
+  const fans = recLoad('fans').sort((a, b) => a.ts - b.ts);
+  let total = 0, hasFans = false;
+  const per = REC_PLATFORMS.map(p => {
+    const rows = fans.filter(r => r.platform === p.key);
+    const inM = rows.filter(r => r.ts >= start && r.ts < end);
+    if (!inM.length) return null;
+    const before = rows.filter(r => r.ts < start);
+    const base = before.length ? before[before.length - 1].count : inM[0].count;
+    const g = inM[inM.length - 1].count - base;
+    total += g; hasFans = true;
+    return `${p.label} ${g >= 0 ? '+' : '−'}${Math.abs(g).toLocaleString()}`;
+  }).filter(Boolean);
+  const cell = (n, l) => `<div class="sum-cell"><div class="sum-num">${n}</div><div class="sum-lab">${l}</div></div>`;
+  const html = `<div class="rcal-detail"><div class="rcal-detail-t">${rcalMonth + 1} 月總覽</div>
+    <div class="sum-grid">${cell(story, '限動（則）')}${cell(video, 'Reels（篇）')}${cell(post, '貼文（篇）')}${cell(hasFans ? (total >= 0 ? '+' : '−') + Math.abs(total).toLocaleString() : '—', '粉絲成長數')}</div>` +
+    (per.length ? `<div class="rcal-line" style="margin-top:8px;color:#8D6E63;">${per.join('　')}</div>` : '') + '</div>';
+  el.innerHTML = html; if (hel) hel.innerHTML = html;
+}
+let hcalYear = null, hcalMonth = null;
+function hcalPrev() { hcalMonth--; if (hcalMonth < 0) { hcalMonth = 11; hcalYear--; } renderHomeCal(); }
+function hcalNext() { hcalMonth++; if (hcalMonth > 11) { hcalMonth = 0; hcalYear++; } renderHomeCal(); }
+// 首頁：MORE行事曆（只顯示團隊活動，獨立切換月份）
+function renderHomeCal() {
+  const hw = document.getElementById('homeCalWrap');
+  if (!hw) return;
+  if (hcalYear === null) { const n = new Date(); hcalYear = n.getFullYear(); hcalMonth = n.getMonth(); }
+  const first = new Date(hcalYear, hcalMonth, 1);
+  const days = new Date(hcalYear, hcalMonth + 1, 0).getDate();
+  const tk = todayKey();
+  let h = `<div class="mcal"><div class="mcal-head"><button class="mcal-nav" onclick="hcalPrev()">‹</button><div class="mcal-title">${hcalYear} 年 ${hcalMonth+1} 月</div><button class="mcal-nav" onclick="hcalNext()">›</button></div><div class="mcal-grid">`;
+  h += ['日','一','二','三','四','五','六'].map(w => `<div class="mcal-wd">${w}</div>`).join('');
+  for (let i = 0; i < first.getDay(); i++) h += '<div class="mcal-cell empty"></div>';
+  for (let d = 1; d <= days; d++) {
+    const k = dateKey(new Date(hcalYear, hcalMonth, d));
+    const ev = TEAM_EVENTS.find(x => x.date === k);
+    h += `<div class="mcal-cell ${k===tk?'today':''} ${ev?'has-ev':''}" style="cursor:default;"><span class="mcal-num">${d}</span>${ev ? `<span class="mcal-ev">${ev.svg}</span>` : ''}</div>`;
+  }
+  h += '</div></div>';
+  hw.innerHTML = h;
+  const he = document.getElementById('homeEvents');
+  if (he) {
+    const mk = `${hcalYear}-${String(hcalMonth + 1).padStart(2, '0')}-`;
+    const evs = TEAM_EVENTS.filter(x => x.date.startsWith(mk)).sort((a, b) => a.date < b.date ? -1 : 1);
+    he.innerHTML = evs.map(x => { const d = keyToDate(x.date); return `<div class="ev-card"><div class="ev-ic">${x.svg}</div><div><div class="ev-date">${d.getMonth()+1}月${d.getDate()}日｜週${'日一二三四五六'[d.getDay()]}</div><div class="ev-title">${x.title}</div></div></div>`; }).join('');
+  }
+}
+// 復盤：只記錄自己的內容，不顯示團隊活動
+function renderRecordTab() {
+  renderHomeCal();
+  const wrap = document.getElementById('recCalWrap');
+  if (!wrap) return;
+  if (!rcalSel) { const n = new Date(); rcalYear = n.getFullYear(); rcalMonth = n.getMonth(); rcalSel = dateKey(n); }
+  const maps = recMaps();
+  const first = new Date(rcalYear, rcalMonth, 1);
+  const days = new Date(rcalYear, rcalMonth + 1, 0).getDate();
+  const tk = todayKey();
+  let h = `<div class="mcal"><div class="mcal-head"><button class="mcal-nav" onclick="rcalPrev()">‹</button><div class="mcal-title">${rcalYear} 年 ${rcalMonth+1} 月</div><button class="mcal-nav" onclick="rcalNext()">›</button></div><div class="mcal-grid">`;
+  h += ['日','一','二','三','四','五','六'].map(w => `<div class="mcal-wd">${w}</div>`).join('');
+  for (let i = 0; i < first.getDay(); i++) h += '<div class="mcal-cell empty"></div>';
+  for (let d = 1; d <= days; d++) {
+    const k = dateKey(new Date(rcalYear, rcalMonth, d));
+    const st = recDayStats(k);
+    const tags = [];
+    if (st.story) tags.push(`<span class="mcal-tag s">限動${st.story}則</span>`);
+    if (st.video) tags.push(`<span class="mcal-tag v">影片${st.video}則</span>`);
+    if (st.post) tags.push(`<span class="mcal-tag r">貼文${st.post}則</span>`);
+    if (maps.rev[k]) tags.push(`<span class="mcal-tag r">復盤${maps.rev[k]}則</span>`);
+    if (maps.upg[k]) tags.push('<span class="mcal-tag u">升級</span>');
+    if (maps.crs[k]) tags.push('<span class="mcal-tag u">上課</span>');
+    if (maps.fans[k]) tags.push('<span class="mcal-tag r">粉絲</span>');
+    h += `<div class="mcal-cell ${k===tk?'today':''} ${k===rcalSel?'selected':''}" onclick="rcalSelect('${k}')"><span class="mcal-num">${d}</span>${tags.slice(0,3).join('')}</div>`;
+  }
+  h += '</div></div>';
+  wrap.innerHTML = h;
+  renderRecSummary();
+}
+
+
+const DAILY_QUOTES = ["你已經是核心成員，相信自己！", "每一天的小小堅持，都會變成別人追不上的差距。", "不是等準備好才開始，是開始了才會準備好。", "你今天多努力一點，未來的自己會謝謝你。", "慢慢來也沒關係，只要你沒有停下來。", "你的故事，正好是別人需要的光。", "別小看今天發的那一則限動，它可能正在影響某個人。", "成交不是靠運氣，是靠一次又一次的出現。", "把簡單的事做到極致，就是不簡單。", "今天的你，比昨天更靠近目標。", "累了就休息，但別放棄。", "你值得擁有更好的生活，而你正在創造它。", "相信過程，結果會自己來找你。", "一步一步走，風景都在路上。", "真誠比技巧更有力量，做真實的自己就好。", "夥伴的成功，就是我們一起的成功。", "行動會帶來信心，先做就對了！", "你不是一個人，整個團隊都在你身後。", "每一次被拒絕，都是離成交更近一步。", "今天的努力，會在你想不到的那天開花。", "堅持，是最安靜卻最有力量的天賦。", "把握今天，因為今天就是未來的起點。", "你的熱情，會讓身邊的人也亮起來。", "難的事情，做久了就變成你的強項。", "別跟別人比，只跟昨天的自己比。", "你比自己想像的更有力量。", "好的習慣，會在你不注意的時候改變你的人生。", "每個大目標，都是由很多個今天累積出來的。", "保持微笑，好運會跟著來。", "你正在做的事，很有意義，請繼續！", "機會留給有準備、又願意開口的人。", "把今天做好，明天自然會更好。", "你的努力，團隊都看得到。", "不怕慢，只怕停；不怕少，只怕沒有。", "用心經營每一位客人，口碑就是最好的行銷。", "今天也要為自己的夢想加一點油！", "相信自己的選擇，然後把它走成對的路。", "每一次分享，都是在種下一顆種子。", "感謝努力的自己，也感謝一路相伴的夥伴。", "現在的辛苦，是為了以後的自由。", "勇敢踏出舒適圈，風景會很不一樣。", "你的堅持，終究會被看見。", "打開心，看見機會；打開口，創造機會。", "今天的你，也值得被好好鼓勵！", "成長沒有捷徑，但有夥伴同行就不孤單。"];
+function renderHomeDaily() {
+  const n = new Date();
+  const doy = Math.floor((new Date(n.getFullYear(), n.getMonth(), n.getDate()) - new Date(n.getFullYear(), 0, 0)) / 86400000);
+  const set = (id, v) => { const el = document.getElementById(id); if (el) el.textContent = v; };
+  set('hdMonth', (n.getMonth() + 1) + '月');
+  set('hdDay', n.getDate());
+  set('hdWeek', '週' + '日一二三四五六'[n.getDay()]);
+  set('hdQuote', DAILY_QUOTES[doy % DAILY_QUOTES.length]);
+}
+
+
+// 團隊活動（要新增活動就加在這裡）
+const PICNIC_SVG = '<svg viewBox="0 0 32 32" fill="none"><path d="M3 27 L8 20 H24 L29 27 Z" fill="#F3EBE5" stroke="#C8A882" stroke-width="1.4" stroke-linejoin="round"/><path d="M11 20 L9 27M16 20 V27M21 20 L23 27M5.500 23.500 H26.500" stroke="#C8A882" stroke-width="1.2"/><path d="M10 15 C10 12 22 12 22 15 V19 H10 Z" fill="#A1887F" stroke="#8D6E63" stroke-width="1.2" stroke-linejoin="round"/><path d="M12.500 13 C12.500 7.500 19.500 7.500 19.500 13" stroke="#8D6E63" stroke-width="1.6" stroke-linecap="round"/><path d="M10 16.500 H22 M10 18 H22" stroke="#D7C4A8" stroke-width="0.8"/><circle cx="24.500" cy="10" r="2.500" fill="#C8A882"/><path d="M24.500 7.500 V6" stroke="#8D6E63" stroke-width="1.2" stroke-linecap="round"/><circle cx="8" cy="10" r="1.200" fill="#E8D5B5"/><circle cx="6" cy="13" r="0.900" fill="#E8D5B5"/></svg>';
+const GATHER_SVG = '<svg viewBox="0 0 32 32" fill="none"><circle cx="10" cy="11" r="4" fill="#C8A882" stroke="#8D6E63" stroke-width="1.3"/><circle cx="22" cy="11" r="4" fill="#EADBC8" stroke="#8D6E63" stroke-width="1.3"/><path d="M3 26 C3 20 7 17 10 17 C13 17 15 18.500 16 20 C17 18.500 19 17 22 17 C25 17 29 20 29 26 Z" fill="#F3EBE5" stroke="#8D6E63" stroke-width="1.3" stroke-linejoin="round"/><path d="M16 4 L17 6.500 L19.500 7 L17.500 8.500 L18 11 L16 9.700 L14 11 L14.500 8.500 L12.500 7 L15 6.500 Z" fill="#C8A882"/><circle cx="9" cy="11.500" r="0.700" fill="#6D4C41"/><circle cx="11.200" cy="11.500" r="0.700" fill="#6D4C41"/><circle cx="21" cy="11.500" r="0.700" fill="#6D4C41"/><circle cx="23.200" cy="11.500" r="0.700" fill="#6D4C41"/></svg>';
+const TEAM_EVENTS = [
+  { date:'2026-12-27', title:'年末野餐派對', svg: PICNIC_SVG },
+  { date:'2027-01-06', title:'團隊聚會', svg: GATHER_SVG },
 ];
 
 function buildTrafficCards() {
