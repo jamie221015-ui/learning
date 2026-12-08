@@ -15,7 +15,7 @@
     * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
     html { height: 100%; }
     body { height: 100%; overflow: hidden; font-family: 'PingFang TC', 'Noto Sans TC', 'Hiragino Sans GB', sans-serif; background: #F5EDE3; color: #3E2723; }
-    #app { display: flex; flex-direction: column; height: 100vh; height: 100dvh; overflow: hidden; box-sizing: border-box; padding-top: env(safe-area-inset-top, 0px); }
+    #app { position: fixed; top: 0; left: 0; right: 0; bottom: 0; display: flex; flex-direction: column; overflow: hidden; box-sizing: border-box; padding-top: env(safe-area-inset-top, 0px); }
 
     /* ── Header ── */
     #header {
@@ -203,9 +203,9 @@
     .me-stat-value { font-size:15px; color:#3E2723; font-weight:800; }
 
     /* Tab Bar */
-    #tabbar { order:2; display:flex; background:#fff; margin:6px 14px calc(env(safe-area-inset-bottom, 0px) * 0.4 + 8px); padding:8px 6px; flex-shrink:0; border-radius:24px; box-shadow:0 6px 22px rgba(109,76,65,0.18), 0 1px 4px rgba(109,76,65,0.08); position:relative; z-index:5; }
+    #tabbar { order:2; display:flex; background:#fff; position:absolute; left:14px; right:14px; bottom:calc(env(safe-area-inset-bottom, 0px) * 0.25 + 6px); padding:8px 6px; flex-shrink:0; border-radius:24px; box-shadow:0 6px 22px rgba(109,76,65,0.18), 0 1px 4px rgba(109,76,65,0.08); z-index:5; }
     #tabbar-fill { display:none; }
-    #content { order:1; }
+    #content { order:1; padding-bottom:104px; }
     .tab-btn { flex:1; background:none; border:none; display:flex; flex-direction:column; align-items:center; cursor:pointer; padding:2px 0; font-family:inherit; -webkit-tap-highlight-color:transparent; }
     .tab-icon-wrap { font-size:22px; margin-bottom:3px; width:36px; height:36px; display:flex; align-items:center; justify-content:center; border-radius:10px; transition:background 0.2s; color:#C8A882; }
     .tab-icon-wrap svg { width:22px; height:22px; }
